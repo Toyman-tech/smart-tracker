@@ -9,6 +9,7 @@ import NotificationManager from "@/components/NotificationManager";
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getDatabase, ref, onValue, type Database } from "firebase/database";
 import { getNextTelemetry, MOCK_BUSES, SIMULATION_ROUTE, BusTelemetry } from "@/utils/simulator";
+import { calculateDistance } from "@/utils/geo";
 
 // Dynamically import the Map component to prevent SSR crashes (Leaflet requires 'window' object)
 const DynamicMap = dynamic(() => import("@/components/Map"), {
@@ -521,9 +522,24 @@ export default function Dashboard() {
           {/* METRICS PANEL */}
           <TelemetryPanel
             speed={telemetry.speed}
-            battery={telemetry.battery}
-            signal={telemetry.signal}
-            ignition={telemetry.ignition}
+            distanceCovered={calculateDistance(
+              parkCoords.lat,
+              parkCoords.lng,
+              telemetry.latitude,
+              telemetry.longitude
+            )}
+            distanceRemaining={calculateDistance(
+              telemetry.latitude,
+              telemetry.longitude,
+              destCoords.lat,
+              destCoords.lng
+            )}
+            totalDistance={calculateDistance(
+              parkCoords.lat,
+              parkCoords.lng,
+              destCoords.lat,
+              destCoords.lng
+            )}
           />
         </section>
       </main>
